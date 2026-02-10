@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+     
+    <style>
+
+        *{
+            box-sizing: border-box;
+            flex-direction: column;
+            margin: 0px;
+            padding: 0px;
+        }
+
+        body{
+            background: rgb(241, 238, 238);
+            padding: 20px;
+        
+        }
+
+        .container{
+            width: 600px;
+            margin: 5px;
+            background: #b3b0b0;
+            padding: 20px;
+            border-radius: 8px;
+           
+        }
+        
+        h2{
+            text-align: center;
+        }
+
+        input{
+            width: 100px;
+            margin: 10px;
+        }
+
+        select{
+
+            width: 100px;
+        }
+        
+        
+        button{
+            width: 100px;
+            padding: 5px;
+            margin: 5px;
+        
+        }
+
+        .summary{
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        table{
+           width: 100px;
+           margin-top: 15px;
+        }
+
+        th{
+            border: 1px solid black;
+            background-color: rgb(116, 112, 112);
+            padding: 10px;
+            text-align: center;
+        }
+
+        td{
+            
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+
+</head>
+<center>
+<body>
+    <div class="container">
+
+<h2>Multi user Budget Tracker</h2><br><br>
+
+<label>Person Name</label>
+<input type="text" id="personName">
+
+<button id="addUserBtn">Add Person</button> <br>
+
+
+<p><b>Current Person :</b> <span id="currentPerson">-</span></p>
+
+
+
+<label>Income</label>
+<input type="number" id="incomeInput" placeholder="Enter your income">
+
+<button id="setIncomeBtn">Set Income</button><br><br>
+
+<div class="section">
+
+
+<select id="category" placeholder="Category">
+    <option>Groceries</option>
+    <option>Rent</option>
+    <option>Electricity</option>
+    <option>Water bill</option>
+    <option>Internnet</option>
+    <option >Maintenance</option>
+    <option>Travel</option>
+    <option>Education</option>
+    <option>Loan</option>
+    <option>Entertainment</option>
+    <option>Shopping</option>
+</select> 
+
+
+<input type="text" id="expenseName" placeholder="expenseName"> 
+
+
+<input type="number" id="expenseAmount" placeholder="amount">
+
+<button id="addExpenseBtn">Add Expense</button>
+
+</div><br>
+
+<label>Select Person</label>
+<select id="personSelector">
+    <option> Select Person </option>
+</select><br><br>
+
+
+
+<h3>Selected person - Expense List</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Expense</th>
+            <th>Category</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody id="expenseTable">
+    </tbody>
+</table> <br>
+
+<button id="resetCurrentBtn">Reset Current Person</button>
+
+<h3>All Persons-Budget Summary</h3>
+
+<table>
+<thead>
+<tr>
+<th>Person Name</th>
+<th>Total Income</th>
+<th>Total Spent</th>
+<th>Balance</th>
+</tr>
+</thead>
+<tbody id="allUsersTable"></tbody>
+</table> <br><br>
+
+
+<button id="resetAllBtn">Reset All</button>
+
+</div>
+
+
+<script>
+
+let users = [];
+
+
+function addUser(){
+
+    let personName = $("#personName").val().trim();
+
+    if(personName === ""){
+        alert("Enter person name");
+        return;
+    }
+
+    let index = users.findIndex(u => u.personName === personName);
+
+    if(index === -1){
+
+        users.push({
+            personName : personName,
+            income : 0,
+            expenses : []
+        });
+
+        currentUserIndex = users.length - 1;
+
+    }else{
+        currentUserIndex = index;
+    }
+
+    loadCurrentUser();
+    updatePersonSelector();
+}
+
+
+function loadCurrentUser(){
+
+    let user = users[currentUserIndex];
+
+    $("#incomeInput").val(user.income);
+    $("#currentPerson").text(user.personName);
+
+    showExpenses();
+    updateAllUsersTable();
+    
+}
+
+
+function setIncome(){
+
+    if(currentUserIndex === -1){
+        alert("Select person first");
+        return;
+    }
+
+    let value = $("#incomeInput").val();
+
+    if(value === "" || value <= 0){
+        alert("Enter valid income");
+        return;
+    }
+
+    users[currentUserIndex].income = Number(value);
+
+    updateAllUsersTable();
+}
+
+
+function addExpense(){
+
+    if(currentUserIndex === -1){
+        alert("Select person first");
+        return;
+    }
+
+    let name = $("#expenseName").val().trim();
+    let category = $("#category").val();
+    let amount = $("#expenseAmount").val();
+
+    if(name === "" || amount === "" || amount <= 0){
+        alert("Enter valid expense");
+        return;
+    }
+
+    users[currentUserIndex].expenses.push({
+        name : name,
+        category : category,
+        amount : Number(amount)
+    });
+
+    $("#expenseName").val("");
+    $("#expenseAmount").val("");
+
+    showExpenses();
+    updateAllUsersTable();
+
+}
+
+
+function showExpenses(){
+
+    let body = $("#expenseTable");
+    body.html("");
+
+    if(currentUserIndex === -1) return;
+
+    let list = users[currentUserIndex].expenses;
+
+    for(let i=0;i<list.length;i++){
+
+        body.append(`
+            <tr>
+                <td>${list[i].name}</td>
+                <td>${list[i].category}</td>
+                <td>₹ ${list[i].amount}</td>
+            </tr>
+        `);
+    }
+}
+
+
+function resetCurrentUser(){
+
+    if(currentUserIndex === -1) return;
+
+    users[currentUserIndex].income = 0;
+    users[currentUserIndex].expenses = [];
+
+    $("#incomeInput").val("");
+
+    showExpenses();
+    updateAllUsersTable();
+    
+}
+
+function updateAllUsersTable(){
+
+    let body = $("#allUsersTable");
+    body.html("");
+
+    for(let i=0;i<users.length;i++){
+
+        let total = 0;
+
+        for(let j=0;j<users[i].expenses.length;j++){
+            total += users[i].expenses[j].amount;
+        }
+
+        let balance = users[i].income - total;
+
+        body.append(`
+            <tr>
+                <td>${users[i].personName}</td>
+                <td>₹ ${users[i].income}</td>
+                <td>₹ ${total}</td>
+                <td>₹ ${balance}</td>
+            </tr>
+        `);
+    }
+}
+
+
+let currentUserIndex = -1;
+
+$("#resetCurrentBtn").click(resetCurrentUser);
+$("#resetAllBtn").click(resetAll);
+
+
+function resetAll(){
+    users = [];
+    currentUserIndex = -1;
+
+    $("#personName").val("");
+    $("#incomeInput").val("");
+    $("#expenseName").val("");
+    $("#expenseAmount").val("");
+    $("#expenseTable").html("");
+    $("#allUsersTable").html("");
+    $("#currentPerson").text("-");
+}
+
+
+$("#addUserBtn").click(addUser);
+$("#setIncomeBtn").click(setIncome);
+$("#addExpenseBtn").click(addExpense);
+
+function updatePersonSelector() {
+    let selector = $("#personSelector");
+    selector.html('<option value="">-- Select Person --</option>');
+
+    for (let i = 0; i < users.length; i++) {
+        selector.append(`
+            <option value="${i}">${users[i].personName}</option>
+        `);
+    }
+}
+
+
+$("#personSelector").change(function () {
+    let index = $(this).val();
+
+    if (index === "") {
+        currentUserIndex = -1;
+        $("#currentPerson").text("-");
+        $("#incomeInput").val("");
+        $("#expenseTable").html("");
+        return;
+    }
+
+    currentUserIndex = Number(index);
+    loadCurrentUser();
+});
+
+</script>
+
+</body>
+</html>
